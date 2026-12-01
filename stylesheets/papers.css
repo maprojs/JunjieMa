@@ -50,7 +50,7 @@
 
 .research-page .research-section-nav {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 8px;
   margin-top: 32px;
 }
@@ -106,6 +106,76 @@
 
 .research-panel[hidden] {
   display: none;
+}
+
+.review-journals {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 16px;
+}
+
+.research-page .review-journal {
+  display: block;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+}
+
+.review-header {
+  display: grid;
+  grid-template-columns: clamp(56px, 6vw, 80px) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 16px;
+  border-radius: inherit;
+}
+
+.review-toggle:focus-visible { outline: 2px solid var(--accent); }
+.review-journal [data-review-count] { color: var(--primary); }
+.review-toggle {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--primary);
+}
+.review-toggle:is(:hover, :active, :focus-visible, [aria-expanded="true"]) { color: var(--accent); }
+.review-toggle::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+.review-toggle[aria-expanded="true"]::after { transform: rotate(225deg); }
+
+.research-page .review-journal .paper-image {
+  height: auto;
+  aspect-ratio: 3 / 4;
+  margin: 0;
+  object-fit: contain;
+}
+
+.review-journal .paper-copy { display: grid; gap: 3px; overflow-wrap: anywhere; }
+.review-journal .paper-copy h3 {
+  margin: 0 0 5px;
+  font-family: "Ubuntu", "MiSans", sans-serif;
+  font-size: 18px;
+  font-weight: 700;
+}
+.review-journal a:is(:hover, :active, :focus-visible) > h3 { color: var(--accent); }
+.review-journal ol { margin: 0 16px; padding: 12px 0 16px 24px; border-top: 1px solid var(--line); }
+.review-journal ol > li::before { content: none; }
+.review-journal li + li { margin-top: 8px; }
+
+@media (max-width: 620px) {
+  .review-journals { grid-template-columns: minmax(0, 1fr); }
 }
 
 .research-page .research-panel > .research-section-title {

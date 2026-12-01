@@ -133,6 +133,16 @@ function initializePaperFilters() {
 }
 
 function initializeResearchCards(root) {
+  root.querySelectorAll('.review-journal').forEach(journal => {
+    const records = journal.querySelector(':scope > ol');
+    const toggle = journal.querySelector('.review-toggle');
+    journal.querySelector('[data-review-count]').textContent = records.children.length;
+    toggle.addEventListener('click', () => {
+      records.hidden = !records.hidden;
+      toggle.setAttribute('aria-expanded', String(!records.hidden));
+      toggle.textContent = records.hidden ? 'Expand' : 'Collapse';
+    });
+  });
   root.querySelectorAll('.research-card')
     .forEach(paper => {
       if (paper.matches('.research-card[data-author]') && !paper.dataset.article) {

@@ -6,7 +6,7 @@ window.researchQuery = (() => {
     sort: 'papersSort', page: 'papersPage', size: 'papersSize'
   };
   const choices = {
-    section: ['papers', 'projects', 'works'], language: ['all', 'english', 'chinese'],
+    section: ['papers', 'projects', 'works', 'reviews'], language: ['all', 'english', 'chinese'],
     role: ['all', 'first', 'corresponding'], sort: ['default', 'year', 'impact', 'citations'],
     size: ['10', '20', '30', '50', 'all']
   };
