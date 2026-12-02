@@ -3,6 +3,7 @@ import { createPartialDownload } from './pdf-download-pages.js?v=13';
 import { bindPDFZoomGestures, MIN_PDF_SCALE, MAX_PDF_SCALE } from './pdf-zoom.js';
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
+const file = params.get('file');
 const siteRoot = new URL('../../', import.meta.url);
 const mobile = matchMedia('(max-width: 640px)');
 function readPDFMetadata(params) {
@@ -200,7 +201,9 @@ async function transferLocalFile(key, file) {
 
 const fileInput = $('pdfLocalInput');
 for (const id of ['pdfOpenLocal', 'pdfChooseLocal']) {
-  $(id).addEventListener('click', () => fileInput.click());
+  const button = $(id);
+  button.hidden = Boolean(file);
+  button.addEventListener('click', () => fileInput.click());
 }
 let openingLocal = false;
 async function openLocalFiles(files) {
@@ -263,7 +266,6 @@ try {
     });
   }
 
-  const file = params.get('file');
   if (!file && !localFile) {
     $('pdfSpinner').hidden = true;
     $('pdfProgress').hidden = true;
