@@ -3,11 +3,11 @@
   <head>
     <meta charset="utf-8">
     <title>Junjie Ma（马俊杰） | Research</title>
+    <meta name="description" content="Junjie Ma’s publications, funded projects, patents, software, datasets, and peer reviews.">
     <link rel="canonical" href="https://junjiema.org/research.html">
-    <link rel="alternate" hreflang="en" href="https://junjiema.org/research.html">
-    <link rel="alternate" hreflang="zh-Hans" href="https://junjiema.org/zh/research.html">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <script src="javascripts/theme.js"></script>
+    <script defer src="javascripts/i18n.js"></script>
     <link rel="stylesheet" href="stylesheets/styles.main.css">
     <link rel="stylesheet" href="stylesheets/styles.detail.css">
     <link rel="stylesheet" href="stylesheets/papers.css">
@@ -33,10 +33,10 @@
           <img src="files/images/logo/logo-high.webp" alt="Junjie Ma website logo">
         </div>
         <h2>Junjie Ma（马俊杰）</h2>
-        <h3><a href="index.html" class="underline-link">Home</a></h3>
-        <h3><a href="education.html" class="underline-link">Education</a></h3>
-        <h3><a href="research.html" class="underline-link active" aria-current="page">Research</a></h3>
-        <a class="language-switch" href="zh/research.html" hreflang="zh-Hans" lang="zh-Hans" aria-label="切换到中文" title="中文"></a>
+        <h3><a href="index.html" data-site-link class="underline-link">Home</a></h3>
+        <h3><a href="education.html" data-site-link class="underline-link">Education</a></h3>
+        <h3><a href="research.html" data-site-link class="underline-link active" aria-current="page">Research</a></h3>
+        <a class="language-switch" href="research.html?lang=zh" hreflang="zh-Hans" lang="zh-Hans" aria-label="切换到中文" title="中文"></a>
         <button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch to dark mode" title="Switch to dark mode">
           <span class="moon-icon" aria-hidden="true">☾</span>
         </button>
@@ -51,7 +51,7 @@
             <h1>Junjie Ma</h1>
             <p class="hero-location">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>
-              Changsha, China
+              <span>Changsha, China</span>
             </p>
             <p class="hero-school">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 9 9-6 9 6H3ZM5 9v11m14-11v11M9 12v5m6-5v5M3 21h18M9 21v-2h6v2"/></svg>
@@ -68,7 +68,7 @@
               <span class="profile-link-value">github.com/maprojs</span>
             </a>
             <a href="https://scholar.google.com/citations?user=Hxfw-UQAAAAJ&amp;hl=en" target="_blank" rel="noopener noreferrer">
-              <h3 class="profile-link-label"><img class="profile-link-logo" src="files/images/logo/google-scholar.webp" alt="" aria-hidden="true">Google Scholar</h3>
+              <h3 class="profile-link-label"><img class="profile-link-logo" src="files/images/logo/google-scholar.webp" alt="" aria-hidden="true"><span>Google Scholar</span></h3>
               <span class="profile-link-value">Junjie Ma</span>
             </a>
             <a href="https://orcid.org/0000-0002-8847-3093" target="_blank" rel="noopener noreferrer">
@@ -76,7 +76,7 @@
               <span class="profile-link-value">0000-0002-8847-3093</span>
             </a>
             <button type="button" data-modal-file="files/content/home/infoWX.txt" data-modal-width="420px" data-modal-align="center" data-modal-title="WeChat" aria-haspopup="dialog">
-              <h3 class="profile-link-label"><img class="profile-link-logo" src="files/images/logo/wechat.webp" alt="" aria-hidden="true">WeChat</h3>
+              <h3 class="profile-link-label"><img class="profile-link-logo" src="files/images/logo/wechat.webp" alt="" aria-hidden="true"><span>WeChat QR code</span></h3>
               <span class="profile-link-value">mjj1428</span>
             </button>
           </nav>
@@ -141,7 +141,7 @@
       <footer class="site-footer">
         <div class="footer-meta" aria-label="Page information">
           <span class="footer-stat">
-            Pageviews: <blueBold class="page_visit">-</blueBold>
+            <span>Pageviews: </span><blueBold class="page_visit">-</blueBold>
           </span>
           <span class="footer-stat" id="lastUpdatedDate">Last updated: -</span>
         </div>

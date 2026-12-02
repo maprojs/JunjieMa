@@ -40,6 +40,8 @@
     elements.forEach(element => element.setAttribute('aria-busy', 'true'));
     try {
       const fragments = await Promise.all(elements.map(readFile));
+      await window.siteI18n.ready;
+      fragments.forEach(fragment => window.siteI18n.apply(fragment));
       if (prepare) fragments.forEach((fragment, index) => prepare(fragment, elements[index]));
       elements.forEach((element, index) => element.replaceWith(fragments[index]));
       return elements.length;
@@ -53,14 +55,15 @@
       await window.loadAddFiles(document, { automatic: true });
     } catch (error) {
       console.error('Failed to include HTML:', error);
-      const chinese = document.documentElement.lang === 'zh-Hans';
       document.querySelectorAll(selector).forEach(element => {
         if (element.hasAttribute('data-manual')) return;
+        const message = document.createElement('span');
+        window.siteI18n.bind(message, 'Content could not be loaded.');
         const retry = document.createElement('button');
         retry.type = 'button';
-        retry.textContent = chinese ? '重试' : 'Retry';
+        window.siteI18n.bind(retry, 'Retry');
         retry.addEventListener('click', autoLoad, { once: true });
-        element.replaceChildren(chinese ? '无法加载内容。' : 'Content could not be loaded. ', retry);
+        element.replaceChildren(message, ' ', retry);
       });
     }
   }

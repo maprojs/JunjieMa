@@ -1,7 +1,3 @@
-function researchText(label) {
-  return window.researchChinese?.get(label) ?? label;
-}
-
 // Query parameters are the shareable state; default values stay out of the URL.
 window.researchQuery = (() => {
   const defaults = { section: 'papers', language: 'all', role: 'all', sort: 'default', page: '1', size: '10' };
@@ -45,7 +41,6 @@ window.researchQuery = (() => {
 document.addEventListener('DOMContentLoaded', () => {
   const tabs = [...document.querySelectorAll('[data-research-tab]')];
   if (!tabs.length) return;
-  const languageSwitch = document.querySelector('.language-switch');
   const panels = tabs.map(tab => document.getElementById(tab.getAttribute('aria-controls')));
   const includes = panels.map(panel => panel.querySelector('add-file'));
   const states = new Map(includes.map(element => [element, { loading: false, ready: false }]));
@@ -61,14 +56,15 @@ document.addEventListener('DOMContentLoaded', () => {
     spinner.className = 'research-loading-spinner';
     spinner.setAttribute('aria-hidden', 'true');
     const label = document.createElement('span');
-    label.textContent = researchText('Loading content…');
+    window.siteI18n.bind(label, 'Loading content…');
     notice.append(spinner, label);
     element.replaceChildren(notice);
     try {
       const section = element.dataset.researchSection;
       await window.loadAddFiles(element, { prepare(fragment) {
-        if (section === 'papers') {
-          window.localizeResearchFragment?.(fragment);
+        // Paper sorting moves cards between containers. Tag the source text first.
+        for (const [id, language] of [['pubmedPapers', 'en'], ['cnkiPapers', 'zh-Hans']]) {
+          fragment.querySelectorAll(`#${id} :is(h3, author, jt, cjt)`).forEach(node => { node.lang = language; });
         }
         initializeResearchCards(fragment);
       } });
@@ -81,12 +77,12 @@ document.addEventListener('DOMContentLoaded', () => {
     } catch (error) {
       console.error('Failed to load research section:', error);
       notice.className = 'research-load-error';
-      notice.textContent = researchText('Content could not be loaded.') + ' ';
+      window.siteI18n.bind(label, 'Content could not be loaded.');
       const retry = document.createElement('button');
       retry.type = 'button';
-      retry.textContent = researchText('Retry');
+      window.siteI18n.bind(retry, 'Retry');
       retry.addEventListener('click', () => loadSection(element), { once: true });
-      notice.append(retry);
+      notice.replaceChildren(label, ' ', retry);
     } finally {
       state.loading = false;
     }
@@ -94,12 +90,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function updateLinks() {
     tabs.forEach(tab => { tab.href = window.researchQuery.url({ section: tab.dataset.researchTab }); });
-    if (languageSwitch) {
-      const alternate = new URL(languageSwitch.href);
-      alternate.search = location.search;
-      alternate.hash = location.hash;
-      languageSwitch.href = alternate.href;
-    }
   }
   function restore() {
     const { section } = window.researchQuery.read();

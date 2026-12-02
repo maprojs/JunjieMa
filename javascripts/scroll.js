@@ -214,19 +214,17 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function createButtons() {
     if (document.getElementById('scroll-float-buttons')) return;
-    const chinese = document.documentElement.lang === 'zh-Hans';
-    const topLabel = chinese ? '返回顶部' : 'Top';
-    const bottomLabel = chinese ? '前往底部' : 'Bottom';
     const wrap = document.createElement('div');
     wrap.id = 'scroll-float-buttons';
     wrap.innerHTML = `
-      <button id="scrollToTopBtn" class="scroll-float-btn" aria-label="${topLabel}" title="${topLabel}">
+      <button id="scrollToTopBtn" class="scroll-float-btn" aria-label="Top" title="Top">
         <img src="https://xy3hpb.org/files/images/logo/top.webp" data-hover-src="https://xy3hpb.org/files/images/logo/top-a.webp" alt="" style="width:40px;height:40px;display:block;">
       </button>
-      <button id="scrollToBottomBtn" class="scroll-float-btn" aria-label="${bottomLabel}" title="${bottomLabel}">
+      <button id="scrollToBottomBtn" class="scroll-float-btn" aria-label="Bottom" title="Bottom">
         <img src="https://xy3hpb.org/files/images/logo/top.webp" data-hover-src="https://xy3hpb.org/files/images/logo/top-a.webp" alt="" style="width:40px;height:40px;display:block;transform:rotate(180deg);">
       </button>`;
     document.body.appendChild(wrap);
+    window.siteI18n.apply(wrap);
 
     if (window.initHoverSwap) {
       window.initHoverSwap(wrap, { selector: 'img[data-hover-src]' });

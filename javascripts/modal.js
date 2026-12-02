@@ -1,8 +1,6 @@
 (() => {
   const siteRoot = new URL('../', document.currentScript.src);
   const files = new Map();
-  const chinese = document.documentElement.lang === 'zh-Hans';
-  const detailsLabel = chinese ? '详细信息' : 'Details';
   let modal, panel, output, loading, opener, previousOverflow, closingAnimation;
   let requestVersion = 0;
 
@@ -11,20 +9,20 @@
     modal = document.createElement('dialog');
     modal.id = 'file-modal';
     modal.className = 'modal';
-    modal.setAttribute('aria-label', detailsLabel);
     modal.innerHTML = `
       <div class="modal-content">
         <div class="modal-header">
-          <button type="button" class="close" aria-label="${chinese ? '关闭弹窗' : 'Close dialog'}" autofocus>&times;</button>
+          <button type="button" class="close" aria-label="Close dialog" autofocus>&times;</button>
         </div>
         <div class="modal-body">
-          <div class="loading" role="status" aria-label="${chinese ? '正在加载内容' : 'Loading content'}">
+          <div class="loading" role="status" aria-label="Loading content">
             <div class="mjjLoader" aria-hidden="true">${'<div></div>'.repeat(7)}</div>
           </div>
           <div class="modal-output" aria-live="polite"></div>
         </div>
       </div>`;
     document.body.appendChild(modal);
+    window.siteI18n.apply(modal);
     panel = modal.querySelector('.modal-content');
     output = modal.querySelector('.modal-output');
     loading = modal.querySelector('.loading');
@@ -102,7 +100,7 @@
     const version = ++requestVersion;
     panel.style.maxWidth = options.maxWidth || '800px';
     panel.style.textAlign = options.textAlign || 'justify';
-    modal.setAttribute('aria-label', options.title || detailsLabel);
+    window.siteI18n.bind(modal, options.title || 'Details', undefined, 'aria-label');
     output.replaceChildren();
     output.classList.remove('paper-abstract');
     output.removeAttribute('lang');
@@ -132,6 +130,7 @@
         target.setAttribute(attribute, new URL(target.getAttribute(attribute).slice(1), siteRoot).href);
       }
       output.replaceChildren(template.content);
+      window.siteI18n.apply(output);
       if (isPaperAbstract) {
         // Some Chinese-journal papers have English abstracts; use the actual text language.
         output.lang = /\p{Script=Han}/u.test(output.textContent) ? 'zh-CN' : 'en';
@@ -141,7 +140,7 @@
       console.error(error);
       const message = document.createElement('p');
       message.className = 'modal-error';
-      message.textContent = chinese ? '无法加载内容，请关闭后重试。' : 'The file cannot be loaded. Please close and try again.';
+      window.siteI18n.bind(message, 'The file cannot be loaded. Please close and try again.');
       output.appendChild(message);
     } finally {
       if (version === requestVersion) {
@@ -174,7 +173,7 @@
     openFileModal(trigger.dataset.modalFile, {
       maxWidth: trigger.dataset.modalWidth,
       textAlign: trigger.dataset.modalAlign,
-      title: trigger.dataset.modalTitle || trigger.textContent.trim() || detailsLabel
+      title: trigger.dataset.modalTitle || trigger.textContent.trim()
     });
   });
 })();

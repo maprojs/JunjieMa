@@ -1,5 +1,6 @@
 const paperCardSelector = ':is(#pubmedPapers, #cnkiPapers) .research-card';
 const paperAuthorRoles = new WeakMap();
+const paperOptionLabels = new WeakMap();
 
 function initializePaperFilters() {
   const profileAuthor = /^(?:Junjie\s+Ma|Ma\s+Junjie|马俊杰)[\s\d†‡*]*$/iu;
@@ -16,10 +17,8 @@ function initializePaperFilters() {
   const controls = document.querySelector('.paper-controls');
   if (controls) {
     controls.querySelectorAll('[data-paper-section], [data-paper-role]').forEach(option => {
-      option.dataset.label = option.textContent.trim();
+      paperOptionLabels.set(option, window.siteI18n.sourceText(option));
     });
-    updatePaperOptionCounts('all', 'all');
-
     const popupAnimations = new Map();
     const positionPopup = popup => {
       const viewport = window.visualViewport;
@@ -101,8 +100,7 @@ function initializePaperFilters() {
         controls.querySelectorAll('[data-paper-sort]').forEach(option => {
           option.setAttribute('aria-pressed', String(option === button));
         });
-        trigger.textContent = button.textContent;
-        trigger.setAttribute('aria-label', `${researchText('Sort: ')}${button.textContent}`);
+        updatePaperSortLabel();
       }
       applyPaperFilters();
     });
@@ -136,10 +134,15 @@ function initializePaperFilters() {
     const reposition = () => controls.querySelectorAll('.paper-control-popup:not([hidden])').forEach(positionPopup);
     window.addEventListener('resize', reposition);
     window.visualViewport?.addEventListener('resize', reposition);
+    document.addEventListener('site:language-changed', () => {
+      updatePaperFilterLabels();
+      updatePaperSortLabel();
+      reposition();
+    });
   }
   const paperCount = document.getElementById('firstAuthorCount');
   if (paperCount) {
-    paperCount.textContent = researchText('Total papers: {count}').replace('{count}', document.querySelectorAll(paperCardSelector).length);
+    window.siteI18n.bind(paperCount, 'Total papers: {count}', { count: document.querySelectorAll(paperCardSelector).length });
   }
 }
 
@@ -156,11 +159,9 @@ function initializeResearchCards(root) {
       records.id = id;
     }
     toggle.setAttribute('aria-controls', records.id);
-    const expandLabel = researchText(toggle.textContent.trim());
-    const collapseLabel = researchText('Collapse');
     const updateToggle = () => {
       toggle.setAttribute('aria-expanded', String(!records.hidden));
-      toggle.textContent = records.hidden ? expandLabel : collapseLabel;
+      window.siteI18n.bind(toggle, records.hidden ? 'Expand' : 'Collapse');
     };
     updateToggle();
     journal.querySelector('[data-review-count]').textContent = records.children.length;
@@ -195,7 +196,29 @@ function matchesPaperLanguage(paper, sectionId) {
   return sectionId === 'all' || paper.dataset.paperLanguage === sectionId;
 }
 
-function updatePaperOptionCounts(sectionId, role) {
+function updatePaperSortLabel() {
+  const selected = document.querySelector('[data-paper-sort][aria-pressed="true"]');
+  const trigger = selected.closest('.paper-control').querySelector('.paper-control-button');
+  const label = selected.textContent.trim();
+  trigger.textContent = label;
+  trigger.setAttribute('aria-label', window.siteI18n.translate('Sort: {label}', { label }));
+}
+
+function updatePaperFilterLabels() {
+  const { translate } = window.siteI18n;
+  const languageOption = document.querySelector('[data-paper-section][aria-pressed="true"]');
+  const roleOption = document.querySelector('[data-paper-role][aria-pressed="true"]');
+  const sectionId = languageOption.dataset.paperSection;
+  const role = roleOption.dataset.paperRole;
+  for (const [selected, source, category] of [
+    [languageOption, sectionId === 'all' ? 'All languages' : paperOptionLabels.get(languageOption), 'Language: {label}'],
+    [roleOption, paperOptionLabels.get(roleOption), 'Role: {label}']
+  ]) {
+    const trigger = selected.closest('.paper-control').querySelector('.paper-control-button');
+    const label = translate(source);
+    trigger.textContent = label;
+    trigger.setAttribute('aria-label', translate(category, { label }));
+  }
   const papers = [...document.querySelectorAll(paperCardSelector)];
   document.querySelectorAll('.paper-controls [data-paper-section], .paper-controls [data-paper-role]')
     .forEach(option => {
@@ -205,7 +228,8 @@ function updatePaperOptionCounts(sectionId, role) {
       const count = papers.filter(paper =>
         matchesPaperLanguage(paper, optionSection) && matchesPaperRole(paper, optionRole)
       ).length;
-      option.textContent = `${option.dataset.label}${researchText(': ')}${count}`;
+      const label = translate(paperOptionLabels.get(option));
+      option.textContent = translate('{label}: {count}', { label, count });
     });
 }
 
@@ -229,15 +253,8 @@ function applyPaperFilters() {
       .some(paper => paper.style.display !== 'none');
     section.style.display = hasVisiblePapers ? '' : 'none';
   });
-  document.getElementById('firstAuthorCount').textContent = researchText('Total papers: {count}').replace('{count}', count);
-  for (const [kind, category] of [['section', 'Language'], ['role', 'Role']]) {
-    const selected = document.querySelector(`[data-paper-${kind}][aria-pressed="true"]`);
-    const trigger = selected.closest('.paper-control').querySelector('.paper-control-button');
-    const label = kind === 'section' && sectionId === 'all' ? researchText('All languages') : selected.dataset.label;
-    trigger.textContent = label;
-    trigger.setAttribute('aria-label', `${researchText(category + ': ')}${label}`);
-  }
-  updatePaperOptionCounts(sectionId, role);
+  window.siteI18n.bind(document.getElementById('firstAuthorCount'), 'Total papers: {count}', { count });
+  updatePaperFilterLabels();
   document.dispatchEvent(new CustomEvent('papers:filtered', {
     detail: [...papers].filter(paper => matchesPaperLanguage(paper, sectionId) && matchesPaperRole(paper, role))
   }));

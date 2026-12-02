@@ -53,18 +53,19 @@ function initializePaperPagination() {
 
   const pagination = document.createElement('nav');
   pagination.className = 'papers-pagination';
-  pagination.setAttribute('aria-label', researchText('Paper pagination'));
+  window.siteI18n.bind(pagination, 'Paper pagination', undefined, 'aria-label');
   const sizeMenu = document.createElement('details');
   sizeMenu.className = 'papers-page-size';
   const sizeToggle = document.createElement('summary');
-  sizeToggle.setAttribute('aria-label', researchText('Papers per page'));
+  window.siteI18n.bind(sizeToggle, 'Papers per page', undefined, 'aria-label');
   const options = document.createElement('div');
   options.className = 'papers-page-options';
   [10, 20, 30, 50, 'all'].forEach(value => {
     const option = document.createElement('button');
     option.type = 'button';
     option.dataset.size = String(value);
-    option.textContent = value === 'all' ? researchText('All') : String(value);
+    if (value === 'all') window.siteI18n.bind(option, 'All');
+    else option.textContent = String(value);
     option.addEventListener('click', () => {
       size = value;
       page = 1;
@@ -106,11 +107,12 @@ function initializePaperPagination() {
     });
     pagination.hidden = matches.length === 0;
     if (size === 'all') {
-      sizeToggle.textContent = researchText('Show all ▾');
+      window.siteI18n.bind(sizeToggle, 'Show all ▾');
     } else {
+      window.siteI18n.bind(sizeToggle, null);
       const label = document.createElement('span');
       label.className = 'papers-per-page-label';
-      label.textContent = researchText('page');
+      window.siteI18n.bind(label, 'page');
       // Offset only "page", keeping the number, slash and arrow in place.
       sizeToggle.replaceChildren(document.createTextNode(`${size}\u00a0/\u00a0`), label, document.createTextNode('\u00a0▾'));
     }
@@ -119,15 +121,17 @@ function initializePaperPagination() {
     });
     pages.replaceChildren();
     pages.hidden = totalPages <= 1;
-    const addPage = (label, number, disabled = false) => {
+    const addPage = (number, label, disabled = false) => {
       const button = document.createElement('button');
       button.type = 'button';
       button.className = 'papers-page-button';
-      button.textContent = label;
       button.disabled = disabled;
       button.dataset.page = String(number);
-      if (/^\d+$/.test(label)) {
-        button.setAttribute('aria-label', researchText('Page {number}').replace('{number}', number));
+      if (label) {
+        window.siteI18n.bind(button, label);
+      } else {
+        button.textContent = String(number);
+        window.siteI18n.bind(button, 'Page {number}', { number }, 'aria-label');
         if (number === page) button.setAttribute('aria-current', 'page');
       }
       button.addEventListener('click', () => {
@@ -138,7 +142,7 @@ function initializePaperPagination() {
       });
       pages.append(button);
     };
-    addPage(researchText('Previous'), page - 1, page === 1);
+    addPage(page - 1, 'Previous', page === 1);
     // Keep the first, last and current pages reachable without a long row.
     const numbers = totalPages <= 5 ? Array.from({ length: totalPages }, (_, i) => i + 1)
       : [...new Set([1, 2, page, totalPages - 1, totalPages])].sort((a, b) => a - b);
@@ -149,9 +153,9 @@ function initializePaperPagination() {
         ellipsis.setAttribute('aria-hidden', 'true');
         pages.append(ellipsis);
       }
-      addPage(String(number), number);
+      addPage(number);
     });
-    addPage(researchText('Next'), page + 1, page === totalPages);
+    addPage(page + 1, 'Next', page === totalPages);
     if (historyMode && !restoring) {
       const language = document.querySelector('[data-paper-section][aria-pressed="true"]').dataset.paperSection;
       const role = document.querySelector('[data-paper-role][aria-pressed="true"]').dataset.paperRole;
@@ -200,10 +204,7 @@ function initializePaperPagination() {
         option.setAttribute('aria-pressed', String(option.dataset[`paper${kind[0].toUpperCase()}${kind.slice(1)}`] === value));
       });
     }
-    const selectedSort = document.querySelector('[data-paper-sort][aria-pressed="true"]');
-    const sortTrigger = selectedSort.closest('.paper-control').querySelector('.paper-control-button');
-    sortTrigger.textContent = selectedSort.textContent;
-    sortTrigger.setAttribute('aria-label', `${researchText('Sort: ')}${selectedSort.textContent}`);
+    updatePaperSortLabel();
     size = state.size === 'all' ? 'all' : Number(state.size);
     applyPaperFilters();
     page = Number(state.page);

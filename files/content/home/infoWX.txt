@@ -2,6 +2,6 @@
   Scan the QR code via <a href="https://weixin.qq.com" style="color: #86accd;font-size: 20px; ">WeChat</a>
 </p>
 <p style="font-size: 20px; margin-bottom: 15px; color: #86accd;">
-  WeChat ID: mjj1428
+  <span>WeChat ID:</span> mjj1428
 </p>
-<img class="wechat-qrcode" src="./files/images/logo/wechat-qrcode.webp" alt="WeChat QR code for mjj1428">
+<img class="wechat-qrcode" src="/files/images/logo/wechat-qrcode.webp" alt="WeChat QR code for mjj1428">

@@ -64,6 +64,11 @@ html {
   scrollbar-gutter: stable;
 }
 
+html.language-switching,
+html.language-switching body {
+  overflow-anchor: none;
+}
+
 body {
   min-height: 100vh;
   margin: 0;

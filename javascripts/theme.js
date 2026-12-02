@@ -35,10 +35,8 @@
     if (!toggle) return;
 
     const isDark = theme === "dark";
-    const chinese = document.documentElement.lang === "zh-Hans";
-    const label = isDark
-      ? (chinese ? "切换到浅色模式" : "Switch to light mode")
-      : (chinese ? "切换到深色模式" : "Switch to dark mode");
+    const source = isDark ? "Switch to light mode" : "Switch to dark mode";
+    const label = window.siteI18n?.translate(source) ?? source;
     const iconClass = isDark ? "sun-icon" : "moon-icon";
     toggle.innerHTML = `<span class="${iconClass}" aria-hidden="true">${isDark ? "☀" : "☾"}</span>`;
     toggle.setAttribute("aria-label", label);
@@ -75,5 +73,9 @@
 
   mobileQuery.addEventListener("change", () => {
     applyTheme(preferredTheme());
+  });
+
+  document.addEventListener("site:language-changed", () => {
+    applyTheme(document.documentElement.dataset.theme);
   });
 })();

@@ -3,12 +3,11 @@ const lastUpdated="2026-09-30";
 function displayLastUpdatedData() {
   const dateElement=document.getElementById("lastUpdatedDate");
   if (dateElement) {
-    const label = document.documentElement.lang === 'zh-Hans' ? '最后更新：' : 'Last updated: ';
-    dateElement.textContent = label + lastUpdated;
+    window.siteI18n.bind(dateElement, 'Last updated: {date}', { date: lastUpdated });
   }
 }
 
-window.onload=displayLastUpdatedData;
+window.addEventListener('load', displayLastUpdatedData);
 
 
 

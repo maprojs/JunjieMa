@@ -31,6 +31,10 @@
     const versionPopup = document.getElementById('citeVersionPopup');
     const latestVersion = document.getElementById('citeLatestVersion');
     const localSchedule = document.getElementById('citeLocalSchedule');
+    const { bind } = window.siteI18n;
+    bind(version, 'Loading…');
+    bind(latestVersion, 'Loading…');
+    bind(sourceLabel, 'Snapshot: ');
     function updateLocalSchedule() {
       const now = new Date();
       // Convert the next scheduled run, so daylight-saving offsets are correct.
@@ -41,7 +45,7 @@
       const parts = formatter.formatToParts(nextRun);
       const part = type => parts.find(value => value.type === type)?.value || '';
       const zone = formatter.resolvedOptions().timeZone;
-      localSchedule.textContent = researchText('{time} in {zone}').replace('{time}', `${part('hour')}:${part('minute')}`).replace('{zone}', zone);
+      bind(localSchedule, '{time} in {zone}', { time: `${part('hour')}:${part('minute')}`, zone });
     }
     updateLocalSchedule();
     // A body-level popup avoids clipping and transformed paper/Note ancestors.
@@ -108,6 +112,10 @@
     const indicesPopup = document.getElementById('paperIndicesPopup');
     document.body.append(indicesPopup);
     const positionIndicesPopup = () => positionCitationPopup(indicesTrigger, indicesPopup);
+    document.addEventListener('site:language-changed', () => {
+      positionVersionPopup();
+      positionIndicesPopup();
+    });
     function closeIndicesPopup() {
       indicesPopup.hidden = true;
       indicesTrigger.setAttribute('aria-expanded', 'false');
@@ -173,7 +181,8 @@
         const count = citations[span.dataset.doi.trim().toLowerCase()];
         span.textContent = validCount(count) ? String(count) : '-';
         span.dataset.citationSource = source;
-        span.title = validCount(count) ? `Crossref · ${source}` : 'Citation count unavailable';
+        const titleKey = source === 'online' ? 'Crossref · online' : 'Crossref · daily snapshot';
+        bind(span, validCount(count) ? titleKey : 'Citation count unavailable', undefined, 'title');
       });
       updateIndices();
       document.dispatchEvent(new CustomEvent('papers:citations-updated'));
@@ -185,14 +194,14 @@
       try { await action(); }
       catch {
         // Preserve the last successfully displayed data if a refresh fails.
-        status.textContent = researchText('Update failed; displayed counts are unchanged. Try again or fetch online.');
+        bind(status, 'Update failed; displayed counts are unchanged. Try again or fetch online.');
       } finally {
         busy = false;
         refreshButton.disabled = liveButton.disabled = false;
       }
     }
     async function snapshot(refresh = false) {
-      status.textContent = researchText('Loading daily snapshot…');
+      bind(status, 'Loading daily snapshot…');
       let file = snapshotFile;
       try {
         const latest = await readJson(directory + 'latest.json.gz', refresh);
@@ -209,21 +218,23 @@
         throw Error('Invalid snapshot');
       }
       paint(data.citations, 'daily snapshot');
-      sourceLabel.textContent = researchText('Snapshot: ');
+      bind(sourceLabel, 'Snapshot: ');
+      bind(version, null);
       version.textContent = data.date;
       versionTrigger.disabled = false;
       const localDateParts = new Intl.DateTimeFormat('en-GB', {
         year: 'numeric', month: '2-digit', day: '2-digit'
       }).formatToParts(new Date(data.generatedAt));
+      bind(latestVersion, null);
       latestVersion.textContent = ['year', 'month', 'day']
         .map(type => localDateParts.find(part => part.type === type).value).join('-');
       positionVersionPopup();
-      status.textContent = '';
+      bind(status, null);
     }
     async function live() {
       const citations = {};
       let cursor = 0, done = 0;
-      status.textContent = researchText('Fetching online: {progress}…').replace('{progress}', `0/${dois.length}`);
+      bind(status, 'Fetching online: {progress}…', { progress: `0/${dois.length}` });
       async function worker() {
         while (cursor < dois.length) {
           const doi = dois[cursor++];
@@ -235,21 +246,21 @@
             const count = (await response.json()).message?.['is-referenced-by-count'];
             citations[doi] = validCount(count) ? count : null;
           } catch { citations[doi] = null; }
-          status.textContent = researchText('Fetching online: {progress}…').replace('{progress}', `${++done}/${dois.length}`);
+          bind(status, 'Fetching online: {progress}…', { progress: `${++done}/${dois.length}` });
           await sleep(500);
         }
       }
       await Promise.all(Array.from({ length: Math.min(2, dois.length) }, worker));
       if (!Object.values(citations).some(validCount)) throw Error('All requests failed');
       paint(citations, 'online');
-      sourceLabel.textContent = researchText('Live counts · Snapshot: ');
-      status.textContent = '';
+      bind(sourceLabel, 'Live counts · Snapshot: ');
+      bind(status, null);
     }
     refreshButton.addEventListener('click', () => run(() => snapshot(true)));
     liveButton.addEventListener('click', () => run(live));
     run(async () => {
       try { await snapshot(); }
-      catch (error) { version.textContent = researchText('Snapshot unavailable'); throw error; }
+      catch (error) { bind(version, 'Snapshot unavailable'); throw error; }
     });
   };
 })();
