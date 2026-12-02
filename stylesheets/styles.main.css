@@ -347,6 +347,10 @@ header > h3:has(> a) > a.active::after {
   transition: color 180ms ease, border-color 180ms ease, transform 220ms ease;
 }
 
+header > .theme-toggle {
+  border: 0;
+}
+
 .theme-toggle:hover,
 .theme-toggle:active {
   color: var(--accent);
@@ -371,9 +375,8 @@ header > h3:has(> a) > a.active::after {
   flex: 0 0 auto;
   place-items: center;
   color: var(--primary);
-  border: 1px solid var(--line);
   border-radius: 9px;
-  transition: color 180ms ease, border-color 180ms ease;
+  transition: color 180ms ease;
 }
 
 .language-switch::before {
@@ -388,7 +391,6 @@ header > h3:has(> a) > a.active::after {
 .language-switch:active,
 .language-switch:focus-visible {
   color: var(--accent);
-  border-color: var(--primary);
 }
 
 section {
