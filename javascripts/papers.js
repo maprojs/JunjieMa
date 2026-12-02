@@ -53,18 +53,18 @@ function initializePaperPagination() {
 
   const pagination = document.createElement('nav');
   pagination.className = 'papers-pagination';
-  pagination.setAttribute('aria-label', 'Paper pagination');
+  pagination.setAttribute('aria-label', researchText('Paper pagination'));
   const sizeMenu = document.createElement('details');
   sizeMenu.className = 'papers-page-size';
   const sizeToggle = document.createElement('summary');
-  sizeToggle.setAttribute('aria-label', 'Papers per page');
+  sizeToggle.setAttribute('aria-label', researchText('Papers per page'));
   const options = document.createElement('div');
   options.className = 'papers-page-options';
   [10, 20, 30, 50, 'all'].forEach(value => {
     const option = document.createElement('button');
     option.type = 'button';
     option.dataset.size = String(value);
-    option.textContent = value === 'all' ? 'All' : String(value);
+    option.textContent = value === 'all' ? researchText('All') : String(value);
     option.addEventListener('click', () => {
       size = value;
       page = 1;
@@ -106,11 +106,11 @@ function initializePaperPagination() {
     });
     pagination.hidden = matches.length === 0;
     if (size === 'all') {
-      sizeToggle.textContent = 'Show all ▾';
+      sizeToggle.textContent = researchText('Show all ▾');
     } else {
       const label = document.createElement('span');
       label.className = 'papers-per-page-label';
-      label.textContent = 'page';
+      label.textContent = researchText('page');
       // Offset only "page", keeping the number, slash and arrow in place.
       sizeToggle.replaceChildren(document.createTextNode(`${size}\u00a0/\u00a0`), label, document.createTextNode('\u00a0▾'));
     }
@@ -127,7 +127,7 @@ function initializePaperPagination() {
       button.disabled = disabled;
       button.dataset.page = String(number);
       if (/^\d+$/.test(label)) {
-        button.setAttribute('aria-label', `Page ${number}`);
+        button.setAttribute('aria-label', researchText('Page {number}').replace('{number}', number));
         if (number === page) button.setAttribute('aria-current', 'page');
       }
       button.addEventListener('click', () => {
@@ -138,7 +138,7 @@ function initializePaperPagination() {
       });
       pages.append(button);
     };
-    addPage('Previous', page - 1, page === 1);
+    addPage(researchText('Previous'), page - 1, page === 1);
     // Keep the first, last and current pages reachable without a long row.
     const numbers = totalPages <= 5 ? Array.from({ length: totalPages }, (_, i) => i + 1)
       : [...new Set([1, 2, page, totalPages - 1, totalPages])].sort((a, b) => a - b);
@@ -151,7 +151,7 @@ function initializePaperPagination() {
       }
       addPage(String(number), number);
     });
-    addPage('Next', page + 1, page === totalPages);
+    addPage(researchText('Next'), page + 1, page === totalPages);
     if (historyMode && !restoring) {
       const language = document.querySelector('[data-paper-section][aria-pressed="true"]').dataset.paperSection;
       const role = document.querySelector('[data-paper-role][aria-pressed="true"]').dataset.paperRole;
@@ -203,7 +203,7 @@ function initializePaperPagination() {
     const selectedSort = document.querySelector('[data-paper-sort][aria-pressed="true"]');
     const sortTrigger = selectedSort.closest('.paper-control').querySelector('.paper-control-button');
     sortTrigger.textContent = selectedSort.textContent;
-    sortTrigger.setAttribute('aria-label', `Sort: ${selectedSort.textContent}`);
+    sortTrigger.setAttribute('aria-label', `${researchText('Sort: ')}${selectedSort.textContent}`);
     size = state.size === 'all' ? 'all' : Number(state.size);
     applyPaperFilters();
     page = Number(state.page);

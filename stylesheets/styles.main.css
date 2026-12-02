@@ -363,6 +363,34 @@ header > h3:has(> a) > a.active::after {
   -webkit-text-stroke: 0.65px currentColor;
 }
 
+.language-switch {
+  min-width: 44px;
+  min-height: 36px;
+  padding: 0 8px;
+  display: inline-grid;
+  flex: 0 0 auto;
+  place-items: center;
+  color: var(--primary);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  transition: color 180ms ease, border-color 180ms ease;
+}
+
+.language-switch::before {
+  width: 26px;
+  height: 26px;
+  content: "";
+  background-color: currentColor;
+  mask: url("../files/images/logo/language.svg") center / contain no-repeat;
+}
+
+.language-switch:hover,
+.language-switch:active,
+.language-switch:focus-visible {
+  color: var(--accent);
+  border-color: var(--primary);
+}
+
 section {
   padding: 48px 0 96px;
 }
@@ -511,7 +539,16 @@ td {
   header > h2 {
     grid-row: 1;
     grid-column: 1 / -1;
-    padding-left: 44px;
+    padding-inline: 44px 74px;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .language-switch {
+    grid-row: 1;
+    grid-column: 5 / -1;
+    justify-self: end;
   }
 
   header > h3:has(> a) {

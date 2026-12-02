@@ -223,9 +223,6 @@
   background: var(--primary);
 }
 .paper-controls { flex-wrap: wrap; }
-.paper-controls .paper-control-popup { box-sizing: border-box; }
-.paper-controls :is(#paper-role-popup, #paper-sort-popup) { min-width: 170px; }
-.paper-controls .paper-control-popup button { white-space: normal; }
 
 .papers-citations {
   display: flex;

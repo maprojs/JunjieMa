@@ -3,7 +3,8 @@ const lastUpdated="2026-09-30";
 function displayLastUpdatedData() {
   const dateElement=document.getElementById("lastUpdatedDate");
   if (dateElement) {
-    dateElement.innerHTML=`Last updated:${' '}${lastUpdated}`;
+    const label = document.documentElement.lang === 'zh-Hans' ? '最后更新：' : 'Last updated: ';
+    dateElement.textContent = label + lastUpdated;
   }
 }
 

@@ -1,0 +1,7 @@
+<p style="font-size: 20px; margin-bottom: 5px; color: #86accd;">
+  请使用<a href="https://weixin.qq.com" style="color: #86accd;font-size: 20px;">微信</a>扫描二维码
+</p>
+<p style="font-size: 20px; margin-bottom: 15px; color: #86accd;">
+  微信号：mjj1428
+</p>
+<img class="wechat-qrcode" src="/files/images/logo/wechat-qrcode.webp" alt="微信号 mjj1428 的二维码">

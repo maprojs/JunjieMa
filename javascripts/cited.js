@@ -4,12 +4,13 @@
   const snapshotFile = 'files/content/research/publications/cited-2026-12-01.json.gz';
   const directory = 'files/content/research/publications/';
   const validCount = count => Number.isSafeInteger(count) && count >= 0;
+  const siteRoot = new URL('../', document.currentScript.src);
   const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 
   async function readJson(file, refresh) {
     const read = async compressed => {
       if (compressed && !('DecompressionStream' in window)) throw Error('No gzip support');
-      const response = await fetch(compressed ? file : file.replace(/\.gz$/, ''), {
+      const response = await fetch(new URL(compressed ? file : file.replace(/\.gz$/, ''), siteRoot), {
         cache: refresh ? 'reload' : 'default', signal: AbortSignal.timeout(15000)
       });
       if (!response.ok) throw Error(`HTTP ${response.status}`);
@@ -40,7 +41,7 @@
       const parts = formatter.formatToParts(nextRun);
       const part = type => parts.find(value => value.type === type)?.value || '';
       const zone = formatter.resolvedOptions().timeZone;
-      localSchedule.textContent = `${part('hour')}:${part('minute')} in ${zone}`;
+      localSchedule.textContent = researchText('{time} in {zone}').replace('{time}', `${part('hour')}:${part('minute')}`).replace('{zone}', zone);
     }
     updateLocalSchedule();
     // A body-level popup avoids clipping and transformed paper/Note ancestors.
@@ -184,14 +185,14 @@
       try { await action(); }
       catch {
         // Preserve the last successfully displayed data if a refresh fails.
-        status.textContent = 'Update failed; displayed counts are unchanged. Try again or fetch online.';
+        status.textContent = researchText('Update failed; displayed counts are unchanged. Try again or fetch online.');
       } finally {
         busy = false;
         refreshButton.disabled = liveButton.disabled = false;
       }
     }
     async function snapshot(refresh = false) {
-      status.textContent = 'Loading daily snapshot…';
+      status.textContent = researchText('Loading daily snapshot…');
       let file = snapshotFile;
       try {
         const latest = await readJson(directory + 'latest.json.gz', refresh);
@@ -208,7 +209,7 @@
         throw Error('Invalid snapshot');
       }
       paint(data.citations, 'daily snapshot');
-      sourceLabel.textContent = 'Snapshot: ';
+      sourceLabel.textContent = researchText('Snapshot: ');
       version.textContent = data.date;
       versionTrigger.disabled = false;
       const localDateParts = new Intl.DateTimeFormat('en-GB', {
@@ -222,7 +223,7 @@
     async function live() {
       const citations = {};
       let cursor = 0, done = 0;
-      status.textContent = `Fetching online: 0/${dois.length}…`;
+      status.textContent = researchText('Fetching online: {progress}…').replace('{progress}', `0/${dois.length}`);
       async function worker() {
         while (cursor < dois.length) {
           const doi = dois[cursor++];
@@ -234,21 +235,21 @@
             const count = (await response.json()).message?.['is-referenced-by-count'];
             citations[doi] = validCount(count) ? count : null;
           } catch { citations[doi] = null; }
-          status.textContent = `Fetching online: ${++done}/${dois.length}…`;
+          status.textContent = researchText('Fetching online: {progress}…').replace('{progress}', `${++done}/${dois.length}`);
           await sleep(500);
         }
       }
       await Promise.all(Array.from({ length: Math.min(2, dois.length) }, worker));
       if (!Object.values(citations).some(validCount)) throw Error('All requests failed');
       paint(citations, 'online');
-      sourceLabel.textContent = 'Live counts · Snapshot: ';
+      sourceLabel.textContent = researchText('Live counts · Snapshot: ');
       status.textContent = '';
     }
     refreshButton.addEventListener('click', () => run(() => snapshot(true)));
     liveButton.addEventListener('click', () => run(live));
     run(async () => {
       try { await snapshot(); }
-      catch (error) { version.textContent = 'Snapshot unavailable'; throw error; }
+      catch (error) { version.textContent = researchText('Snapshot unavailable'); throw error; }
     });
   };
 })();

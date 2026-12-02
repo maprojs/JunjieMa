@@ -35,7 +35,10 @@
     if (!toggle) return;
 
     const isDark = theme === "dark";
-    const label = isDark ? "Switch to light mode" : "Switch to dark mode";
+    const chinese = document.documentElement.lang === "zh-Hans";
+    const label = isDark
+      ? (chinese ? "切换到浅色模式" : "Switch to light mode")
+      : (chinese ? "切换到深色模式" : "Switch to dark mode");
     const iconClass = isDark ? "sun-icon" : "moon-icon";
     toggle.innerHTML = `<span class="${iconClass}" aria-hidden="true">${isDark ? "☀" : "☾"}</span>`;
     toggle.setAttribute("aria-label", label);

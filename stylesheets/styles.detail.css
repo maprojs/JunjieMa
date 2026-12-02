@@ -255,7 +255,7 @@
   top: calc(100% + 7px);
   left: 0;
   z-index: 20;
-  min-width: 120px;
+  width: max-content;
   padding: 6px;
   border-radius: 7px;
   background: var(--primary-fill);
@@ -277,7 +277,7 @@
   font-weight: 500;
   line-height: 1.4;
   text-align: left;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
   cursor: pointer;
 }
 
@@ -412,7 +412,7 @@
   margin-top: 62px !important;
 }
 
-.home-page section > div:not(.page-hero) {
+.home-page section > div:not(.page-hero, .home-awards) {
   max-width: 860px !important;
   color: var(--muted);
   font-size: 17px !important;
@@ -431,12 +431,12 @@
 }
 
 .home-page section > ul > .index-title:nth-of-type(1) + div,
-.home-page section > ul > .index-title:nth-of-type(2) + div,
-.home-page section > ul > .index-title:nth-of-type(4) + div {
+.home-page section > ul > .index-title:nth-of-type(3) + div {
   grid-column: 1 / -1;
 }
 
-.home-page section > ul > div {
+.home-page section > ul > div,
+.home-page .home-awards {
   width: auto !important;
   min-height: 76px;
   margin: 0 !important;
@@ -457,6 +457,36 @@
 
 .home-page section > ul > div > div {
   margin: 0 !important;
+}
+
+.home-awards ul {
+  margin: 0;
+}
+
+.home-awards li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 5.75rem minmax(0, 1fr);
+  align-items: baseline;
+  gap: 12px;
+  padding-inline-start: 17px;
+}
+
+.home-awards li::before {
+  position: absolute;
+  inset-block-start: calc(0.5lh - 3px);
+  inset-inline-start: 1px;
+  margin: 0;
+}
+
+.home-awards li + li {
+  margin-top: 6px;
+}
+
+.home-awards .award-date {
+  color: var(--primary);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 .home-page .skill-card {

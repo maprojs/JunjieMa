@@ -1,5 +1,8 @@
 (() => {
+  const siteRoot = new URL('../', document.currentScript.src);
   const files = new Map();
+  const chinese = document.documentElement.lang === 'zh-Hans';
+  const detailsLabel = chinese ? '详细信息' : 'Details';
   let modal, panel, output, loading, opener, previousOverflow, closingAnimation;
   let requestVersion = 0;
 
@@ -8,14 +11,14 @@
     modal = document.createElement('dialog');
     modal.id = 'file-modal';
     modal.className = 'modal';
-    modal.setAttribute('aria-label', 'Details');
+    modal.setAttribute('aria-label', detailsLabel);
     modal.innerHTML = `
       <div class="modal-content">
         <div class="modal-header">
-          <button type="button" class="close" aria-label="Close dialog" autofocus>&times;</button>
+          <button type="button" class="close" aria-label="${chinese ? '关闭弹窗' : 'Close dialog'}" autofocus>&times;</button>
         </div>
         <div class="modal-body">
-          <div class="loading" role="status" aria-label="Loading content">
+          <div class="loading" role="status" aria-label="${chinese ? '正在加载内容' : 'Loading content'}">
             <div class="mjjLoader" aria-hidden="true">${'<div></div>'.repeat(7)}</div>
           </div>
           <div class="modal-output" aria-live="polite"></div>
@@ -99,10 +102,9 @@
     const version = ++requestVersion;
     panel.style.maxWidth = options.maxWidth || '800px';
     panel.style.textAlign = options.textAlign || 'justify';
-    modal.setAttribute('aria-label', options.title || 'Details');
+    modal.setAttribute('aria-label', options.title || detailsLabel);
     output.replaceChildren();
-    const isPaperAbstract = /^files\/content\/research\/papers\/abstract\//.test(fileName);
-    output.classList.toggle('paper-abstract', isPaperAbstract);
+    output.classList.remove('paper-abstract');
     output.removeAttribute('lang');
     loading.style.display = 'flex';
     output.setAttribute('aria-busy', 'true');
@@ -114,10 +116,22 @@
     }
     modal.querySelector('.modal-body').scrollTop = 0;
     try {
-      const html = await loadFile(fileName);
+      const file = new URL(fileName, document.baseURI);
+      const sitePath = file.origin === siteRoot.origin && file.pathname.startsWith(siteRoot.pathname)
+        ? file.pathname.slice(siteRoot.pathname.length) : '';
+      const isPaperAbstract = sitePath.startsWith('files/content/research/papers/abstract/');
+      output.classList.toggle('paper-abstract', isPaperAbstract);
+      const html = await loadFile(file.href);
       // Ignore a slow response after switching files or closing.
       if (version !== requestVersion || !modal.open) return;
-      output.innerHTML = html;
+      const template = document.createElement('template');
+      template.innerHTML = html;
+      // Resolve site-relative fragment URLs before images and links enter the page.
+      for (const target of template.content.querySelectorAll('[src^="/files/"], [href^="/zh/"]')) {
+        const attribute = target.matches('[src^="/files/"]') ? 'src' : 'href';
+        target.setAttribute(attribute, new URL(target.getAttribute(attribute).slice(1), siteRoot).href);
+      }
+      output.replaceChildren(template.content);
       if (isPaperAbstract) {
         // Some Chinese-journal papers have English abstracts; use the actual text language.
         output.lang = /\p{Script=Han}/u.test(output.textContent) ? 'zh-CN' : 'en';
@@ -127,7 +141,7 @@
       console.error(error);
       const message = document.createElement('p');
       message.className = 'modal-error';
-      message.textContent = 'The file cannot be loaded. Please close and try again.';
+      message.textContent = chinese ? '无法加载内容，请关闭后重试。' : 'The file cannot be loaded. Please close and try again.';
       output.appendChild(message);
     } finally {
       if (version === requestVersion) {
@@ -160,7 +174,7 @@
     openFileModal(trigger.dataset.modalFile, {
       maxWidth: trigger.dataset.modalWidth,
       textAlign: trigger.dataset.modalAlign,
-      title: trigger.dataset.modalTitle || trigger.textContent.trim() || 'Details'
+      title: trigger.dataset.modalTitle || trigger.textContent.trim() || detailsLabel
     });
   });
 })();
