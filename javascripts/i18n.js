@@ -1,6 +1,5 @@
 (() => {
   const dictionaryUrl = new URL('../files/content/lang/zh.json', document.currentScript.src);
-  const storageKey = 'junjie-ma-language';
   const languages = { en: 'en', zh: 'zh-Hans' };
   const toggle = document.querySelector('.language-switch');
   const skipped = 'script, style, template, noscript, .research-card :is(h3, author, cjt), :is(#pubmedPapers, #cnkiPapers) jt';
@@ -20,12 +19,6 @@
   function requestedLanguage() {
     const explicit = supported(new URL(location.href).searchParams.get('lang'));
     if (explicit) return explicit;
-    try {
-      const saved = supported(localStorage.getItem(storageKey));
-      if (saved) return saved;
-    } catch {
-      // Browser language preferences remain available when storage is blocked.
-    }
     const preferences = navigator.languages?.length ? navigator.languages : [navigator.language];
     for (const preference of preferences) {
       const match = supported(preference?.split('-')[0].toLowerCase());
@@ -211,11 +204,6 @@
     const target = new URL(location.href);
     target.searchParams.set('lang', next);
     history.replaceState(history.state, '', target);
-    try {
-      localStorage.setItem(storageKey, next);
-    } catch {
-      // The URL carries the selection when storage is unavailable.
-    }
     const { scrollX, scrollY } = window;
     const root = document.documentElement;
     // Suspend automatic scroll anchoring while translated text changes height.
