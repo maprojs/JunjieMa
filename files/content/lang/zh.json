@@ -129,7 +129,6 @@
   "Next": "下一页",
   "Paper figure": "论文插图",
   "Citations: ": "引用次数：",
-  "Article": "研究论文",
   "Review": "综述",
   "View index calculation scope": "查看指数计算范围",
   "Calculated using papers in the current filters with available Crossref citation counts, including zero citations. Papers with missing citation counts are excluded. Each DOI is counted once.": "根据当前筛选结果中有 Crossref 引用数据的论文计算，计入引用量为零的论文。每个 DOI 只计一次。",
